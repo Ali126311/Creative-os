@@ -1,0 +1,6 @@
+{
+  "name": "AI Creative Studio",
+  "description": "Futuristic dark glassmorphism AI Creative Studio featuring Story & Script Generator, Instant UI Code Previewer, and Color Palette & Mood Board.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AI Creative Studio</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ambient Futuristic Background Orbs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-purple"></div>
+    <div class="orb orb-cyan"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Top Sticky Glass Header -->
+  <header class="studio-header glass-panel">
+    <div class="brand-group">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>AI Creative Studio</h1>
+        <span id="mode-status-badge" class="status-badge status-demo">Demo Mode Active</span>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <!-- Demo Mode Toggle -->
+      <label class="demo-toggle" for="demo-mode-checkbox" title="Toggle between sample Demo Mode and live Gemini API">
+        <input type="checkbox" id="demo-mode-checkbox" checked />
+        <span class="toggle-track" aria-hidden="true">
+          <span class="toggle-thumb"></span>
+        </span>
+        <span class="toggle-label">Demo Mode</span>
+      </label>
+
+      <!-- Gemini API Key Input Group (Persisted in localStorage) -->
+      <div class="api-key-group">
+        <div class="api-input-wrap">
+          <svg class="key-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+          </svg>
+          <input
+            type="password"
+            id="api-key-input"
+            placeholder="Paste Google Gemini API Key..."
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Google Gemini API Key"
+          />
+          <button
+            type="button"
+            id="toggle-key-visibility"
+            class="icon-btn"
+            aria-label="Show or hide API key"
+            title="Show/Hide Key"
+          >
+            <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        </div>
+        <button type="button" id="save-key-btn" class="btn btn-secondary btn-sm">Save</button>
+        <button type="button" id="clear-key-btn" class="btn btn-ghost btn-sm hidden" title="Clear saved API key">Clear</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Responsive Studio Shell (Left Rail on Tablet/PC, Bottom Bar on Mobile) -->
+  <div class="studio-shell">
+    <!-- Adaptive Navigation (Rail on >=768px, Bottom Bar on <768px) -->
+    <nav class="studio-nav glass-panel" aria-label="Creative Tools Navigation">
+      <button
+        type="button"
+        class="nav-item active"
+        data-tool="story"
+        aria-selected="true"
+      >
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+          </svg>
+        </span>
+        <span class="nav-label">Story &amp; Script</span>
+      </button>
+
+      <button
+        type="button"
+        class="nav-item"
+        data-tool="previewer"
+        aria-selected="false"
+      >
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="16 18 22 12 16 6" />
+            <polyline points="8 6 2 12 8 18" />
+          </svg>
+        </span>
+        <span class="nav-label">UI Previewer</span>
+      </button>
+
+      <button
+        type="button"
+        class="nav-item"
+        data-tool="palette"
+        aria-selected="false"
+      >
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+          </svg>
+        </span>
+        <span class="nav-label">Mood Board</span>
+      </button>
+    </nav>
+
+    <!-- Main Workspace Viewport -->
+    <main class="studio-main">
+      <!-- Global Dismissible Error Banner -->
+      <div id="error-banner" class="error-banner glass-panel hidden" role="alert">
+        <div class="error-content">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <span id="error-message">Something went wrong.</span>
+        </div>
+        <button type="button" id="dismiss-error-btn" class="icon-btn" aria-label="Dismiss error">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- TOOL 1: Story & Script Generator -->
+      <section id="tool-story" class="tool-panel active" aria-labelledby="story-heading">
+        <div class="tool-header">
+          <div>
+            <span class="tool-eyebrow">Tool 01 • Narrative Engine</span>
+            <h2 id="story-heading">Story &amp; Script Generator</h2>
+            <p class="tool-subtitle">Craft punchy scripts, short stories, and cinematic scenes tuned to your voice.</p>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <!-- Controls Card -->
+          <div class="glass-card control-card">
+            <div class="field-group">
+              <label for="story-topic">Topic or Premise</label>
+              <textarea
+                id="story-topic"
+                rows="4"
+                placeholder="e.g., A rogue coffee machine becomes the captain of a deep-space freighter..."
+              ></textarea>
+              <div class="preset-row" aria-label="Quick topic ideas">
+                <button type="button" class="chip-btn story-preset" data-topic="A rogue espresso machine takes command of a starship">Rogue Espresso Starship</button>
+                <button type="button" class="chip-btn story-preset" data-topic="Product launch keynote for holographic smart glasses">AR Glasses Launch</button>
+                <button type="button" class="chip-btn story-preset" data-topic="Two detectives realize their suspect is an AI from 2099">2099 AI Detective</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">Select Tone</span>
+              <div class="tone-grid" role="radiogroup" aria-label="Story tone">
+                <button type="button" class="tone-pill active" data-tone="Funny" aria-pressed="true">Funny</button>
+                <button type="button" class="tone-pill" data-tone="Sci-Fi" aria-pressed="false">Sci-Fi</button>
+                <button type="button" class="tone-pill" data-tone="Professional" aria-pressed="false">Professional</button>
+                <button type="button" class="tone-pill" data-tone="Dramatic" aria-pressed="false">Dramatic</button>
+              </div>
+            </div>
+
+            <button type="button" id="generate-story-btn" class="btn btn-primary btn-full">
+              <span class="btn-spinner hidden" aria-hidden="true"></span>
+              <span class="btn-text">Generate Story &amp; Script</span>
+            </button>
+          </div>
+
+          <!-- Output Card -->
+          <div class="glass-card output-card">
+            <div class="output-toolbar">
+              <div class="output-meta">
+                <span class="output-badge" id="story-output-badge">Ready</span>
+              </div>
+              <button type="button" id="copy-story-btn" class="btn btn-secondary btn-sm" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span>Copy Text</span>
+              </button>
+            </div>
+
+            <div id="story-output-body" class="output-body">
+              <div class="empty-state">
+                <div class="empty-orb"></div>
+                <h3>Your narrative canvas awaits</h3>
+                <p>Enter a topic, choose a tone, and hit Generate to create a scene or story.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TOOL 2: Instant UI Code Previewer -->
+      <section id="tool-previewer" class="tool-panel" aria-labelledby="previewer-heading">
+        <div class="tool-header">
+          <div>
+            <span class="tool-eyebrow">Tool 02 • Live Component Forge</span>
+            <h2 id="previewer-heading">Instant UI Code Previewer</h2>
+            <p class="tool-subtitle">Describe any interface component to generate clean HTML/CSS and inspect it live.</p>
+          </div>
+        </div>
+
+        <div class="previewer-controls glass-card">
+          <div class="inline-prompt-row">
+            <div class="field-group flex-1">
+              <label for="ui-prompt">Component Description</label>
+              <input
+                type="text"
+                id="ui-prompt"
+                placeholder="e.g., A sleek SaaS pricing card with neon border and Pro badge"
+              />
+            </div>
+            <button type="button" id="generate-ui-btn" class="btn btn-primary generate-inline-btn">
+              <span class="btn-spinner hidden" aria-hidden="true"></span>
+              <span class="btn-text">Generate UI</span>
+            </button>
+          </div>
+
+          <div class="preset-row" aria-label="Quick component ideas">
+            <button type="button" class="chip-btn ui-preset" data-prompt="a futuristic SaaS pricing card with a Pro badge and gradient button">Pricing Card</button>
+            <button type="button" class="chip-btn ui-preset" data-prompt="a neon music player widget with album cover and progress bar">Music Player</button>
+            <button type="button" class="chip-btn ui-preset" data-prompt="a glassmorphic user profile badge with online indicator and stats">Profile Card</button>
+          </div>
+        </div>
+
+        <div class="previewer-split">
+          <!-- Live Iframe Preview Pane -->
+          <div class="glass-card preview-pane">
+            <div class="output-toolbar">
+              <span class="output-badge">Live Iframe Preview</span>
+              <div class="viewport-switch" role="group" aria-label="Preview viewport width">
+                <button type="button" class="vp-btn active" data-vp="full">Full</button>
+                <button type="button" class="vp-btn" data-vp="mobile">Mobile</button>
+              </div>
+            </div>
+            <div class="iframe-stage" id="iframe-stage">
+              <div id="ui-empty-preview" class="empty-state">
+                <div class="empty-orb"></div>
+                <h3>Live Canvas</h3>
+                <p>Generated HTML &amp; CSS renders securely inside this sandboxed iframe.</p>
+              </div>
+              <iframe
+                id="ui-preview-frame"
+                title="Generated UI Live Preview"
+                sandbox="allow-scripts"
+                class="hidden"
+              ></iframe>
+            </div>
+          </div>
+
+          <!-- Code Output Pane -->
+          <div class="glass-card code-pane">
+            <div class="output-toolbar">
+              <span class="output-badge">HTML / CSS Source</span>
+              <button type="button" id="copy-ui-btn" class="btn btn-secondary btn-sm" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span>Copy Code</span>
+              </button>
+            </div>
+            <pre class="code-output"><code id="ui-code-output">// Generated HTML &amp; CSS will appear here...</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- TOOL 3: Color Palette & Mood Board -->
+      <section id="tool-palette" class="tool-panel" aria-labelledby="palette-heading">
+        <div class="tool-header">
+          <div>
+            <span class="tool-eyebrow">Tool 03 • Chromatic Direction</span>
+            <h2 id="palette-heading">Color Palette &amp; Mood Board</h2>
+            <p class="tool-subtitle">Enter a mood or visual theme to generate 5 harmonious hex swatches. Tap any card to copy.</p>
+          </div>
+        </div>
+
+        <div class="previewer-controls glass-card">
+          <div class="inline-prompt-row">
+            <div class="field-group flex-1">
+              <label for="palette-theme">Theme or Atmosphere</label>
+              <input
+                type="text"
+                id="palette-theme"
+                placeholder="e.g., Cyberpunk Sunset, Bioluminescent Reef, Nordic Minimal"
+              />
+            </div>
+            <button type="button" id="generate-palette-btn" class="btn btn-primary generate-inline-btn">
+              <span class="btn-spinner hidden" aria-hidden="true"></span>
+              <span class="btn-text">Generate Palette</span>
+            </button>
+          </div>
+
+          <div class="preset-row" aria-label="Quick palette themes">
+            <button type="button" class="chip-btn palette-preset" data-theme="Cyberpunk Sunset">Cyberpunk Sunset</button>
+            <button type="button" class="chip-btn palette-preset" data-theme="Bioluminescent Deep Sea">Bioluminescent Reef</button>
+            <button type="button" class="chip-btn palette-preset" data-theme="Synthwave Arcade Midnight">Synthwave Arcade</button>
+            <button type="button" class="chip-btn palette-preset" data-theme="Solarpunk Botanical Studio">Solarpunk Studio</button>
+          </div>
+        </div>
+
+        <!-- Mood Board Display -->
+        <div class="glass-card moodboard-card">
+          <div class="output-toolbar">
+            <div class="output-meta">
+              <span class="output-badge" id="palette-title-badge">5-Color Harmony</span>
+            </div>
+            <button type="button" id="copy-all-palette-btn" class="btn btn-secondary btn-sm" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>Copy All Hexes</span>
+            </button>
+          </div>
+
+          <!-- Gradient Mood Strip -->
+          <div id="palette-gradient-strip" class="palette-gradient-strip hidden" aria-hidden="true"></div>
+
+          <!-- 5 Hex Cards Grid -->
+          <div id="palette-grid" class="palette-grid">
+            <div class="empty-state full-span">
+              <div class="empty-orb"></div>
+              <h3>Generate a chromatic mood board</h3>
+              <p>Type a theme above and tap Generate Palette to explore 5 click-to-copy hex swatches.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Copy Toast -->
+  <div id="toast" class="toast glass-panel" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
